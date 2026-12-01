@@ -1,6 +1,6 @@
 # FoodMap — final project design
 
-CSCI 3304 · Data for Breaking Barriers · Alexis Roel and Corey Poole
+Alexis Roel and Corey Poole
 
 ## Purpose
 

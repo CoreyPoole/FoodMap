@@ -5,7 +5,7 @@ import streamlit as st
 import ui
 from db import DB_PATH
 
-conn = ui.setup("FoodMap", "A food access tracker for detecting food deserts · CSCI 3304 Term Project", icon="🗺️")
+conn = ui.setup("FoodMap", "A food access tracker for detecting food deserts", icon="🗺️")
 st.markdown("FoodMap combines store locations, store types, SNAP acceptance, transit stops, and neighborhood demographics in one relational database to identify access gaps.")
 for col, (label, table) in zip(st.columns(4), [("Areas", "Areas"), ("Stores", "Stores"),
                 ("Transit stops", "TransitStops"), ("Store–stop walking links", "StoreStopAccess")]):

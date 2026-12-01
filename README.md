@@ -1,5 +1,5 @@
 # FoodMap: A Food Access Tracker for Detecting Food Deserts
-CSCI 3304 Term Project (Data for Breaking Barriers) · Alexis Roel and Corey Poole
+Alexis Roel and Corey Poole
 
 FoodMap uses SQLite and Streamlit to identify possible food-access gaps caused by income, store availability and transportation barriers.
 
