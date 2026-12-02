@@ -4,8 +4,6 @@
 
 FoodMap is an interactive research platform for examining economic, geographic and transportation barriers to healthy food. It combines demographic estimates, SNAP retailer locations and transit stops into a structured database, with a browser-based interface for analysis and data management.
 
-Developed by **Alexis Roel and Corey Poole**.
-
 ## Overview
 
 The initial study focuses on Bexar, Comal and Guadalupe counties in the San Antonio region. Our goal is to establish a reproducible data and analysis pipeline that can eventually support research across Texas, particularly in rural and underserved communities.
@@ -120,7 +118,3 @@ To reset the **synthetic database only**, replacing its existing edits:
 ```bash
 python load_data.py --regenerate
 ```
-
-## Contributors
-
-Both team members shared research, implementation, database design, testing and documentation equally. Alexis Roel focused on research, source selection and data cleaning. Corey Poole focused on application development, integration, testing and presentation.
