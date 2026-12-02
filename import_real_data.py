@@ -1,5 +1,7 @@
 """Build a separate San Antonio-area SQLite database from official public files."""
-import argparse, json, zipfile
+import argparse
+import json
+import zipfile
 from datetime import date
 from pathlib import Path
 import geopandas as gpd
@@ -24,7 +26,7 @@ def download(cache, name):
     if not path.exists():
         print('Downloading', name, flush=True)
         tmp = path.with_suffix(path.suffix+'.part')
-        with requests.get(URLS[name], stream=True, timeout=(30, 180), headers={'User-Agent':'FoodMap student research/1.0'}) as r:
+        with requests.get(URLS[name], stream=True, timeout=(30, 180), headers={'User-Agent':'FoodMap public-data research/1.0'}) as r:
             r.raise_for_status()
             with tmp.open('wb') as f:
                 for chunk in r.iter_content(1024*1024): f.write(chunk)
@@ -61,8 +63,12 @@ def street_address(df):
 def csv_zip(path, member=None, **kwargs):
     with zipfile.ZipFile(path) as z:
         candidates = [n for n in z.namelist() if n.lower().endswith('.csv') and 'lookup' not in n.lower() and 'readme' not in n.lower()]
-        name = next((n for n in z.namelist() if n.rsplit('/',1)[-1] == member), None) if member else max(candidates, key=lambda n: z.getinfo(n).file_size)
-        if not name: raise ValueError(f'Missing {member} in {path}')
+        if member:
+            name = next((n for n in z.namelist() if n.rsplit('/', 1)[-1] == member), None)
+        else:
+            name = max(candidates, key=lambda n: z.getinfo(n).file_size, default=None)
+        if not name:
+            raise ValueError(f'Missing {member or "data CSV"} in {path}')
         # Some official USDA CSVs use Windows-1252 rather than UTF-8.
         for encoding in ('utf-8-sig', 'cp1252', 'latin-1'):
             try:
@@ -126,6 +132,7 @@ def classify(kind, name):
     return 6
 
 def locate(df, tracts):
+    """Match valid coordinates to retained tracts, resolving boundary ties by area ID."""
     df = df.copy()
     df['latitude'] = pd.to_numeric(df.latitude, errors='coerce')
     df['longitude'] = pd.to_numeric(df.longitude, errors='coerce')

@@ -3,7 +3,7 @@ import argparse
 import csv
 import sqlite3
 from pathlib import Path
-from geo import CIRCUITY, MAX_WALK_M, haversine_m
+from geo import MAX_WALK_M, walking_distance_m
 
 BASE = Path(__file__).parent
 
@@ -11,7 +11,7 @@ def init_schema(conn):
     conn.executescript((BASE / "schema.sql").read_text())
 
 def _read(path):
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 def _insert(conn, table, cols, rows, casts):
@@ -19,12 +19,13 @@ def _insert(conn, table, cols, rows, casts):
     conn.executemany(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", data)
 
 def compute_access(conn, max_walk_m=MAX_WALK_M):
+    """Use the same distance model for imported data and subsequent CRUD edits."""
     stores = conn.execute("SELECT store_id, latitude, longitude FROM Stores").fetchall()
     stops = conn.execute("SELECT stop_id, latitude, longitude FROM TransitStops").fetchall()
     rows = []
     for sid, slat, slon in stores:
         for tid, tlat, tlon in stops:
-            d = round(haversine_m(slat, slon, tlat, tlon) * CIRCUITY)
+            d = walking_distance_m(slat, slon, tlat, tlon)
             if d <= max_walk_m:
                 rows.append((sid, tid, d))
     conn.executemany("INSERT INTO StoreStopAccess VALUES (?, ?, ?)", rows)

@@ -3,7 +3,7 @@ import pytest
 import geopandas as gpd
 from shapely.geometry import box
 import zipfile
-from import_real_data import import_sources, TABLES, atlas_reference
+from import_real_data import import_sources, TABLES, atlas_reference, csv_zip
 from db import get_conn
 
 @pytest.mark.parametrize('split_address', [False, True])
@@ -50,3 +50,18 @@ def test_atlas_windows_encoding_and_multiple_tables(tmp_path):
     assert df['SD_SRAM_Flag'].tolist() == ['1','0']
     assert df['DD_SRAM_Flag'].tolist() == ['0','1']
     assert df['County'].tolist() == ['Bexar','Comal']
+
+def test_archive_without_data_csv_reports_clear_error(tmp_path):
+    path = tmp_path / "empty.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("README.csv", "metadata only")
+    with pytest.raises(ValueError, match="Missing data CSV"):
+        csv_zip(path)
+
+
+def test_archive_missing_requested_member(tmp_path):
+    path = tmp_path / "transit.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("routes.txt", "route_id\n1\n")
+    with pytest.raises(ValueError, match="Missing stops.txt"):
+        csv_zip(path, "stops.txt")
