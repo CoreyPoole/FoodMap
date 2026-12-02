@@ -38,7 +38,7 @@ def _clean_store(f):
 
 def _clean_area(f):
     zip_code = _text(f.get("zip_code"), "ZIP code")
-    if not re.fullmatch(r"\d{5}", zip_code):
+    if not re.fullmatch(r"[0-9]{5}", zip_code):
         raise ValidationError("ZIP code must be exactly 5 digits.")
     return {
         "zip_code": zip_code,
@@ -72,6 +72,7 @@ def get_store(conn, store_id):
     return dict(row) if row else None
 
 def refresh_store_access(conn, store_id, max_walk_m=MAX_WALK_M):
+    """Rebuild links in the caller's transaction using the shared distance estimate."""
     row = conn.execute("SELECT latitude, longitude FROM Stores WHERE store_id = ?", (store_id,)).fetchone()
     conn.execute("DELETE FROM StoreStopAccess WHERE store_id = ?", (store_id,))
     if row is None:

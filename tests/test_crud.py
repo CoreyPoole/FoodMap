@@ -47,3 +47,16 @@ def test_cannot_delete_area_with_children(conn):
     with pytest.raises(crud.ValidationError, match="still has"):
         crud.delete_area(conn, 1)
     assert crud.get_area(conn, 1) is not None
+
+def test_area_zip_requires_ascii_digits(conn):
+    with pytest.raises(crud.ValidationError, match="5 digits"):
+        crud.create_area(conn, **{**GOOD_AREA, "zip_code": "１２３４５"})
+
+
+def test_walking_distance_model_shared():
+    from geo import haversine_m, walking_distance_m, CIRCUITY
+
+    assert walking_distance_m(29.42, -98.49, 29.42, -98.49) == 0
+    distance = walking_distance_m(29.42, -98.49, 29.43, -98.49)
+    assert distance == round(haversine_m(29.42, -98.49, 29.43, -98.49) * CIRCUITY)
+    assert distance == walking_distance_m(29.43, -98.49, 29.42, -98.49)

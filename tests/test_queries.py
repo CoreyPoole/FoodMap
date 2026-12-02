@@ -33,3 +33,15 @@ def test_q5_access_gap_ranking(conn):
 
 def test_queries_are_injection_safe(conn):
     assert queries.snap_stores_near_transit(conn, 500, "' OR '1'='1").empty
+
+def test_density_includes_areas_with_no_retailers(conn):
+    conn.execute("INSERT INTO Areas VALUES (4,'44444','Cedar',1000,18000,35,25)")
+    result = queries.food_desert_candidates(conn, 30000, 1)
+    row = result.loc[result["area_id"] == 4].iloc[0]
+    assert row["fresh_stores"] == 0
+    assert row["fresh_stores_per_10k"] == 0
+
+
+def test_transit_filter_uses_area_zip(conn):
+    result = queries.snap_stores_near_transit(conn, 500, " 11111 ")
+    assert result["store_id"].tolist() == [2]

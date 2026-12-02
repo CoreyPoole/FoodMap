@@ -1,6 +1,7 @@
 """Five parameterized SQL queries."""
 import pandas as pd
 
+# Keep the same retailer definition across density and ranking queries.
 FRESH_COUNT = "COUNT(CASE WHEN st.sells_fresh_produce = 1 THEN 1 END)"
 Q1_SQL = f"""
 SELECT a.area_id, a.zip_code, a.county, a.population, a.median_income, a.poverty_rate,
@@ -14,6 +15,7 @@ GROUP BY a.area_id
 HAVING {FRESH_COUNT} * 10000.0 / a.population < :max_per_10k
 ORDER BY fresh_stores_per_10k, a.median_income
 """
+# NOT EXISTS includes areas with no qualifying fresh retailer at all.
 Q2_SQL = """
 SELECT a.area_id, a.zip_code, a.county, a.population, a.pct_households_no_vehicle,
        (SELECT COUNT(*) FROM TransitStops t WHERE t.area_id = a.area_id) AS transit_stops,
@@ -42,6 +44,7 @@ WHERE s.accepts_snap = 1 AND x.walk_distance_m <= :max_walk_m
 GROUP BY s.store_id
 ORDER BY walk_distance_m, s.name
 """
+# Supermarket and fresh-produce percentages are overlapping measures.
 Q4_SQL = """
 SELECT RANK() OVER (ORDER BY pct_fresh DESC) AS rank_by_fresh_share, *
 FROM (
@@ -83,6 +86,7 @@ DEFAULT_WEIGHTS = {"w_poverty": 0.4, "w_vehicle": 0.3, "w_stores": 0.3}
 DEFAULT_REF_DENSITY = 4.0
 
 def _run(conn, sql, params):
+    """Bind user-selected values separately from SQL text."""
     return pd.read_sql_query(sql, conn, params=params)
 
 def food_desert_candidates(conn, max_income, max_per_10k):
