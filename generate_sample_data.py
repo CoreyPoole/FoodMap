@@ -28,12 +28,13 @@ def _clamp(x, lo, hi):
     return max(lo, min(hi, x))
 
 def _write(path, header, rows):
-    with open(path, "w", newline="") as f:
+    with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(header)
         w.writerows(rows)
 
 def generate(data_dir):
+    """Create reproducible fictional records; no row represents an actual observation."""
     data_dir = Path(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(SEED)
