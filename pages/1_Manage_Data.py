@@ -3,7 +3,7 @@ import pandas as pd
 import crud
 import ui
 
-conn = ui.setup("Manage Data", "Create, read, update, and delete Stores and Areas.", icon="🛠️")
+conn = ui.setup("Data management", "Browse, create, update and remove stores and areas.")
 
 def run(action, ok_msg, *args, **kw):
     try:
@@ -18,8 +18,8 @@ def store_form(prefix, d, types, areas, submit_label):
         name = c1.text_input("Name", d.get("name", ""))
         address = c2.text_input("Address", d.get("address", ""))
         c3, c4 = st.columns(2)
-        lat = c3.number_input("Latitude", -90.0, 90.0, float(d.get("latitude", 40.1)), 0.0001, format="%.6f")
-        lon = c4.number_input("Longitude", -180.0, 180.0, float(d.get("longitude", -99.9)), 0.0001, format="%.6f")
+        lat = c3.number_input("Latitude", -90.0, 90.0, float(d.get("latitude", 29.42)), 0.0001, format="%.6f")
+        lon = c4.number_input("Longitude", -180.0, 180.0, float(d.get("longitude", -98.49)), 0.0001, format="%.6f")
         type_ids = types["type_id"].tolist()
         type_names = dict(zip(types["type_id"], types["type_name"]))
         t_idx = type_ids.index(d["type_id"]) if d.get("type_id") in type_ids else 0
@@ -58,7 +58,7 @@ with tab_stores:
         q = st.text_input("Search name, address, ZIP, or type", key="store_search")
         df = crud.list_stores(conn, q)
         st.caption(f"{len(df):,} store(s)")
-        st.dataframe(df, hide_index=True)
+        ui.show_table(df)
     elif mode == "Add":
         if areas.empty or types.empty:
             st.info("Create an area before adding a store.")
@@ -85,7 +85,7 @@ with tab_areas:
         q = st.text_input("Search ZIP or county", key="area_search")
         df = crud.list_areas(conn, q)
         st.caption(f"{len(df):,} area(s)")
-        st.dataframe(df, hide_index=True)
+        ui.show_table(df)
     elif mode == "Add":
         go, vals = area_form("area_add", {}, "Add area")
         if go:
@@ -109,4 +109,4 @@ with tab_lookup:
         ("Transit stops", "SELECT * FROM TransitStops ORDER BY stop_id"),
         ("Store–stop access", "SELECT x.*, s.name AS store_name, t.stop_name FROM StoreStopAccess x JOIN Stores s USING (store_id) JOIN TransitStops t USING (stop_id) ORDER BY x.store_id, x.walk_distance_m")]:
         st.subheader(title)
-        st.dataframe(pd.read_sql_query(sql, conn), hide_index=True)
+        ui.show_table(pd.read_sql_query(sql, conn))

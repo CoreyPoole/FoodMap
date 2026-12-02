@@ -1,4 +1,4 @@
-# FoodMap — final project design
+# FoodMap — database design and methodology
 
 Alexis Roel and Corey Poole
 
@@ -27,7 +27,7 @@ Each table stores one type of entity or relationship. In the intended model, non
 
 ## Requirements and verification
 
-| Proposal feature | Implementation | Verification |
+| Feature | Implementation | Verification |
 |---|---|---|
 | Five tables and relationships | schema.sql | schema / foreign key checks |
 | Stores and Areas CRUD | crud.py, Manage Data | automated CRUD and validation tests |
@@ -36,16 +36,16 @@ Each table stores one type of entity or relationship. In the intended model, non
 | Q3: SNAP stores near transit by ZIP | Query 3 | expected fixture and injection tests |
 | Q4: county store mix | Query 4 | expected fixture results |
 | Q5: top N gap scores | Query 5 | expected fixture results |
-| Extra credit | Map & Charts | Automated Streamlit page smoke tests passed |
+| Visual analysis | Map & Charts | Automated Streamlit page smoke tests passed |
 | Public-source ingestion | import_real_data.py | Offline regression tests and live import passed |
 
-Local verification on macOS, November 25, 2026: 34 automated tests passed in 2.90 seconds; real-source database generated and Streamlit started. Manual interaction and final grading-rubric review are separate checks.
+Local verification on macOS, November 25, 2026: 34 automated tests passed in 2.90 seconds; real-source database generated and Streamlit started. This result describes the November 25 verification snapshot.
 
 ## Access-gap score
 
 Default score = 0.4 × poverty percentage + 0.3 × households without vehicles percentage + 0.3 × 100 × max(0, 1 − fresh stores per 10,000 / 4). Higher scores indicate larger estimated gaps. Weights and reference density can be changed. A score is not an official food-desert designation.
 
-## Demonstration sequence
+## Application walkthrough
 
 1. Start the app and identify the data mode.
 2. Browse the five tables. Create an area, add a store, edit its coordinates (walking links recalculate), delete the store and the now-unreferenced area.

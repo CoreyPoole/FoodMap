@@ -1,35 +1,74 @@
-import json
+"""FoodMap overview and public-source data inventory."""
 from pathlib import Path
+
 import pandas as pd
 import streamlit as st
-import ui
-from db import DB_PATH
 
-conn = ui.setup("FoodMap", "A food access tracker for detecting food deserts", icon="🗺️")
-st.markdown("FoodMap combines store locations, store types, SNAP acceptance, transit stops, and neighborhood demographics in one relational database to identify access gaps.")
-for col, (label, table) in zip(st.columns(4), [("Areas", "Areas"), ("Stores", "Stores"),
-                ("Transit stops", "TransitStops"), ("Store–stop walking links", "StoreStopAccess")]):
-    col.metric(label, f"{conn.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0]:,}")
-st.subheader("Pages (sidebar)")
-st.markdown("""
-- **Manage Data** – add, edit, and delete Stores and Areas
-- **1 · Food-desert candidates** – low income and few fresh-produce stores
-- **2 · No-vehicle gaps** – no walkable fresh-produce stores
-- **3 · SNAP near transit** – SNAP stores near stops, by area ZIP
-- **4 · Store mix by county** – supermarket vs. convenience/dollar
-- **5 · Access-gap ranking** – top N areas by combined access-gap score
-- **Map & Charts** – store and food-desert maps and gap-score charts
-""")
-manifest = Path(str(DB_PATH)+".sources.json")
-if manifest.exists():
-    with st.expander("Data sources and USDA Atlas reference"):
-        meta = json.loads(manifest.read_text())
+import ui
+
+conn = ui.setup(
+    "FoodMap",
+    "A regional food-access analysis platform for researchers, planners and communities.",
+)
+
+st.markdown(
+    "Explore how household income, grocery availability and transportation intersect. "
+    "FoodMap brings public datasets into one relational database to help identify "
+    "communities that may benefit from improved food access."
+)
+
+st.subheader("Dataset overview")
+metrics = [
+    ("Areas", "Areas"),
+    ("Retailers", "Stores"),
+    ("Transit stops", "TransitStops"),
+    ("Retailer–stop links", "StoreStopAccess"),
+]
+for col, (label, table) in zip(st.columns(4), metrics):
+    count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    col.metric(label, f"{count:,}")
+
+st.divider()
+st.subheader("Explore the data")
+left, right = st.columns(2)
+with left:
+    st.markdown("**01 / Food-desert candidates**")
+    st.write("Find areas below an income threshold and a selected density of likely fresh-produce retailers.")
+    st.markdown("**02 / Transportation gaps**")
+    st.write("Identify areas with limited vehicle access and no qualifying retailer near a transit stop.")
+    st.markdown("**03 / SNAP near transit**")
+    st.write("Locate SNAP retailers within an estimated walking distance of a stop.")
+with right:
+    st.markdown("**04 / Retailer mix**")
+    st.write("Compare supermarket, convenience and likely fresh-produce retailer shares by county.")
+    st.markdown("**05 / Access-gap ranking**")
+    st.write("Prioritize areas using a configurable score based on poverty, vehicles and retailer scarcity.")
+    st.markdown("**Maps and data management**")
+    st.write("Explore geographic patterns or browse, add, edit and remove database records.")
+
+st.divider()
+st.subheader("Data and methodology")
+st.write(
+    "The current regional study covers Bexar, Comal and Guadalupe counties, Texas. "
+    "The project establishes a reproducible foundation for future work in rural and underserved communities."
+)
+st.caption(
+    "FoodMap identifies screening candidates, not official food-desert classifications. "
+    "Fresh-produce availability is inferred from retailer type; walking distances are estimates."
+)
+meta = ui.read_manifest()
+if meta:
+    with st.expander("Source information and USDA Atlas reference"):
         st.json(meta)
         atlas = Path(meta["atlas_reference"])
-        if atlas.exists():
-            st.dataframe(pd.read_csv(atlas, dtype=str), hide_index=True)
-            st.download_button("Download USDA Atlas reference CSV", atlas.read_bytes(), "usda_atlas_reference.csv", "text/csv")
+        if not atlas.is_file():
+            # A copied database may have a manifest with the original absolute path.
+            atlas = Path(__file__).resolve().parent / "real_data" / "usda_atlas_reference.csv"
+        if atlas.is_file():
+            st.dataframe(pd.read_csv(atlas, dtype=str), hide_index=True, use_container_width=True)
+            st.download_button("Download USDA Atlas reference (CSV)", atlas.read_bytes(),
+                               "usda_atlas_reference.csv", "text/csv")
         else:
-            st.warning("Atlas reference CSV was moved or is missing.")
-        st.caption("Official Atlas indicators are separate from FoodMap's custom estimates.")
+            st.caption("The Atlas reference CSV is not available at the recorded location.")
+        st.caption("USDA reference indicators are separate from FoodMap's custom screening estimates.")
 conn.close()
