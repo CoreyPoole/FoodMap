@@ -41,6 +41,14 @@ Each table stores one type of entity or relationship. In the intended model, non
 
 Local verification on macOS, November 25, 2026: 34 automated tests passed in 2.90 seconds; real-source database generated and Streamlit started. This result describes the November 25 verification snapshot.
 
+## Analytical interpretation
+
+- Query 1 retains census tracts with zero qualifying retailers through a left join; retailer density is normalized per 10,000 residents.
+- Query 2 identifies high no-vehicle tracts without a qualifying retailer in the tract near transit; it does not establish that residents cannot travel to another tract.
+- Query 3 returns the nearest qualifying transit stop for each SNAP retailer; the ZIP filter refers to the area rather than the store's mailing address.
+- Query 4 compares proportions among retailers, not all food businesses. The supermarket and likely fresh-produce categories overlap.
+- Query 5 ranks areas using a screening score, not a measured probability of food insecurity.
+
 ## Access-gap score
 
 Default score = 0.4 × poverty percentage + 0.3 × households without vehicles percentage + 0.3 × 100 × max(0, 1 − fresh stores per 10,000 / 4). Higher scores indicate larger estimated gaps. Weights and reference density can be changed. A score is not an official food-desert designation.
